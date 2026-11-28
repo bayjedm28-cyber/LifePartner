@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section class="card"><a href="{{ url_for('dashboard') }}">← {{ t.back }}</a><h1>👤 {{ t.profile }}</h1><p><b>{{ t.full_name }}:</b> {{ name }}</p><p><b>{{ t.mobile }}:</b> {{ mobile }}</p><a class="logout" href="{{ url_for('logout') }}">{{ t.logout }}</a></section>{% endblock %}

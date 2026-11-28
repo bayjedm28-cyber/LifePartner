@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <a href="{{ url_for('dashboard') }}">← {{ t.back }}</a>
+    <h1>🤖 {{ t.ai }}</h1>
+    <p>{{ t.demo_ai }}</p>
+
+    <div id="chat" class="chat">
+        {% for message in messages %}
+            <p>
+                <b>{% if message.role == 'user' %}You{% else %}Assistant{% endif %}:</b>
+                {{ message.content }}
+            </p>
+        {% else %}
+            <p><b>Assistant:</b> {{ t.welcome }}!</p>
+        {% endfor %}
+    </div>
+
+    {% if status %}<p>{{ status }}</p>{% endif %}
+
+    <form method="POST" action="{{ url_for('ai') }}">
+        <input name="question" placeholder="{{ t.description }}" maxlength="2000" required>
+        <button class="primary" type="submit">{{ t.send }}</button>
+    </form>
+    <p>এখন মেসেজ সংরক্ষণ হচ্ছে। AI-এর আসল উত্তর দেওয়ার সংযোগ এখনো যুক্ত হয়নি।</p>
+</section>
+{% endblock %}

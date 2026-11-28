@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ language_code }}" dir="{{ page_dir }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Partner</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar">
+<a class="brand" href="{{ url_for('dashboard') }}">❤️ Life Partner</a>
+<div class="tools">
+<select aria-label="{{ t.language }}" onchange="location.href='/language/'+this.value">
+{% for code,label in languages.items() %}<option value="{{ code }}" {% if code==language_code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select><button class="theme" type="button" onclick="toggleTheme()">💡</button>
+</div></header>
+<main class="container">
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main><footer>❤️ Life Partner | {{ t.companion }} ❤️</footer>
+<script>
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('lp-theme',document.body.classList.contains('dark')?'dark':'light');}
+if(localStorage.getItem('lp-theme')==='dark')document.body.classList.add('dark');
+function togglePassword(id,btn){let x=document.getElementById(id);if(x.type==='password'){x.type='text';btn.textContent='👀';}else{x.type='password';btn.textContent='🙈';}}
+</script></body></html>
