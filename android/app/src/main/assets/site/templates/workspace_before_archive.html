@@ -1,0 +1,208 @@
+{% extends "base.html" %}{% block content %}<section class="card"><a href="{{ url_for('dashboard') }}">← {{ t.back }}</a><h1>{{ heading }}</h1>
+{% if module=='student' %}
+<div class="feature-grid"><a href="#gallery">🖼️ Gallery</a><a href="#notebook">📒 Notebook</a><a href="#math">✍️ Math & Physics</a><a href="#custom">📝 Custom Page</a></div>
+<section id="gallery" class="subcard"><h2>১. Gallery</h2><form method="POST" enctype="multipart/form-data"><input type="hidden" name="action" value="upload"><input type="file" name="file" accept="image/*,video/*,.pdf" required><button class="primary">ছবি / ভিডিও সংরক্ষণ</button></form>{% for f in files %}<p><a href="{{ url_for('uploaded_file',filename=f.filename) }}" target="_blank">📎 {{ f.original_name }}</a></p>{% endfor %}</section>
+<section id="notebook" class="subcard"><h2>২. Notebook</h2><form method="POST"><input type="hidden" name="kind" value="notebook"><label>পেজের নাম</label><input name="title" placeholder="যেমন: English Note" required><label>লেখা (বাংলা / English / যেকোনো ভাষা)</label><textarea name="content" rows="5" placeholder="এখানে লিখো..."></textarea><button class="primary">নোট সংরক্ষণ</button></form></section>
+<section id="math" class="subcard"><h2>৩. Math & Physics</h2><p>নিচে আঙুল দিয়ে লিখে বা চিত্র আঁকো। Clear দিয়ে মুছতে পারবে।</p><canvas id="pad" width="900" height="360" style="width:100%;height:220px;border:2px dashed #aaa;border-radius:12px;touch-action:none;background:white"></canvas><div class="actions"><button type="button" onclick="clearPad()">Clear</button><button type="button" onclick="document.getElementById('mathtext').focus()">OK</button></div><form method="POST"><input type="hidden" name="action" value="canvas_save"><input type="hidden" name="canvas_data" id="canvasData"><input name="canvas_title" placeholder="ছবির নাম" required><button type="submit" onclick="document.getElementById('canvasData').value=document.getElementById('pad').toDataURL('image/png')">হাতে আঁকা পেজ সংরক্ষণ</button></form><form method="POST"><input type="hidden" name="kind" value="math"><label>অঙ্ক / Physics-এর নাম</label><input name="title" required><label>সমাধান / সূত্র / নোট</label><textarea name="content" id="mathtext" rows="3"></textarea><button class="primary">Math Note সংরক্ষণ</button></form></section>
+<section id="custom" class="subcard"><h2>৪. Custom Page</h2><form method="POST"><input type="hidden" name="kind" value="custom"><label>পেজের নাম</label><input name="title" required><label>নিজের মতো লেখা</label><textarea name="content" rows="4"></textarea><button class="primary">পেজ সংরক্ষণ</button></form></section>
+{% elif module=='teacher' %}
+<div class="feature-grid">
+<a href="#attendance">📅 হাজিরা খাতা</a>
+<a href="#payments">💵 টাকা</a>
+<a href="#gallery">🖼️ Gallery</a>
+<a href="#custom">📝 Custom Page</a>
+</div>
+
+<section id="attendance" class="subcard">
+<h2>📒 স্থায়ী শিক্ষার্থী ও হাজিরা খাতা</h2>
+
+<h3>১. নতুন শিক্ষার্থী যোগ করো</h3>
+<form method="POST">
+<input type="hidden" name="action" value="add_student">
+<input name="student_name" placeholder="শিক্ষার্থীর নাম" required>
+<input name="roll" placeholder="রোল নম্বর" required>
+<button class="primary">শিক্ষার্থী সংরক্ষণ</button>
+</form>
+
+<hr>
+<h3>২. তারিখ অনুযায়ী হাজিরা</h3>
+<form method="GET">
+<label>তারিখ নির্বাচন</label>
+<input type="date" name="day" value="{{ selected_day }}" required>
+<button>এই দিনের হাজিরা দেখাও</button>
+</form>
+
+{% if students %}
+<p><b>শিক্ষার্থীর তালিকা</b></p>
+{% for s in students %}
+<div class="student-row">
+<span>{{ s.student_name }} — রোল {{ s.roll }}</span>
+<form method="POST" style="display:inline">
+<input type="hidden" name="action" value="delete_student">
+<input type="hidden" name="id" value="{{ s.id }}">
+<button type="submit" onclick="return confirm('এই শিক্ষার্থীকে তালিকা থেকে মুছবে?')">মুছুন</button>
+</form>
+</div>
+{% endfor %}
+
+<form method="POST">
+<input type="hidden" name="action" value="attendance">
+<input type="hidden" name="day" value="{{ selected_day }}">
+<p><b>{{ selected_day }} তারিখের হাজিরা</b></p>
+{% for s in students %}
+<div class="student-row">
+<span>{{ s.student_name }} — রোল {{ s.roll }}</span>
+<label class="check">
+<input type="checkbox" name="present[]" value="{{ s.id }}"
+{% if attendance|selectattr('roll','equalto',s.roll)|selectattr('present')|list|length > 0 %}checked{% endif %}>
+উপস্থিত
+</label>
+</div>
+{% endfor %}
+<button class="primary">এই দিনের হাজিরা সংরক্ষণ</button>
+</form>
+{% else %}
+<p>এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।</p>
+{% endif %}
+
+<hr>
+<h3>৩. নির্বাচিত দিনের সংরক্ষিত হাজিরা</h3>
+{% for a in attendance %}
+<div class="record">
+<b>{{ a.student_name }} · রোল {{ a.roll }}</b>
+<span>{% if a.present %}✅ উপস্থিত{% else %}❌ অনুপস্থিত{% endif %}</span>
+</div>
+{% else %}
+<p>এই তারিখে এখনো হাজিরা সংরক্ষণ করা হয়নি।</p>
+{% endfor %}
+</section>
+<section id="payments" class="subcard"><h2>২. টাকা জমার খাতা</h2><form method="POST"><input type="hidden" name="kind" value="payment"><label>শিক্ষার্থীর নাম</label><input name="title" required><label>মাস</label><input name="month" type="month"><label>কত টাকা দিয়েছে</label><input name="amount" type="number" step="0.01"><label>বাকি / নোট</label><input name="note"><button class="primary">টাকার হিসাব সংরক্ষণ</button></form></section>
+<section id="gallery" class="subcard"><h2>৩. Gallery</h2><form method="POST" enctype="multipart/form-data"><input type="hidden" name="action" value="upload"><input type="file" name="file" accept="image/*,video/*" required><button class="primary">সংরক্ষণ</button></form>{% for f in files %}<p><a href="{{ url_for('uploaded_file',filename=f.filename) }}">{{ f.original_name }}</a></p>{% endfor %}</section>
+<section id="custom" class="subcard"><h2>৪. Custom Page</h2><form method="POST"><input type="hidden" name="kind" value="custom"><input name="title" placeholder="পেজের নাম" required><textarea name="content" rows="4" placeholder="গুরুত্বপূর্ণ তথ্য"></textarea><button class="primary">সংরক্ষণ</button></form></section>
+{% elif module=='business' %}
+<div class="feature-grid"><a href="#stock">📦 পণ্যের হিসাব</a><a href="#total">🧾 মোট হিসাব</a><a href="#custom">📝 Custom Page</a><a href="#purchase">🛒 কেনাকাটার খাতা</a></div>
+<section id="stock" class="subcard"><h2>১. পণ্যের হিসাব</h2><form method="POST"><input type="hidden" name="kind" value="stock"><label>পণ্যের নাম</label><input name="title" required><label>কতটি ছিল</label><input name="initial" type="number" step="0.01"><label>কতটি বিক্রি</label><input name="sold" type="number" step="0.01"><label>প্রতি পণ্যের দাম</label><input name="price" type="number" step="0.01"><button class="primary">পণ্যের হিসাব সংরক্ষণ</button></form></section>
+<section id="total" class="subcard"><h2>২. মোট টাকার হিসাব</h2><p>মজুত পণ্যের বর্তমান মোট মূল্য: <b>{{ '%.2f'|format(business_total) }} টাকা</b></p><p>কেনাকাটার মোট খরচ: <b>{{ '%.2f'|format(purchase_total) }} টাকা</b></p><p>প্রতিটি পণ্যের বাকি = ছিল − বিক্রি।</p>{% for r in business_rows %}<div class="record"><b>{{ r.title }}</b><small>ছিল {{ r.initial }} · বিক্রি {{ r.sold }} · বাকি {{ r.remaining }} · প্রতি দাম {{ r.price }} · মোট মূল্য {{ '%.2f'|format(r.value) }}</small></div>{% endfor %}</section>
+<section id="custom" class="subcard"><h2>৩. Custom Page</h2><form method="POST"><input type="hidden" name="kind" value="custom"><input name="title" placeholder="পেজের নাম" required><textarea name="content" rows="4"></textarea><button class="primary">সংরক্ষণ</button></form></section>
+<section id="purchase" class="subcard"><h2>৪. কেনাকাটার খাতা</h2><form method="POST"><input type="hidden" name="kind" value="purchase"><label>পণ্যের নাম</label><input name="title" required><label>কতটুকু কিনেছ</label><input name="quantity" type="number" step="0.01"><label>দাম</label><input name="price" type="number" step="0.01"><label>দোকান / নোট</label><input name="note"><button class="primary">কেনাকাটা সংরক্ষণ</button></form><h3>সূচিপত্র ও পেজ তালিকা</h3>{% for x in items %}<p>পৃষ্ঠা {{ loop.index }} — {{ x.title }}</p>{% endfor %}</section>
+
+<section id="customer-ledger" class="subcard">
+<h2>৫. 👥 ক্রেতার বাকি খাতা</h2>
+
+<h3>নতুন ক্রেতা যোগ</h3>
+<form method="POST">
+<input type="hidden" name="action" value="customer_add">
+<label>ক্রেতার নাম</label>
+<input name="customer_name" placeholder="ক্রেতার নাম" required>
+<label>মোবাইল নম্বর</label>
+<input name="customer_phone" placeholder="মোবাইল নম্বর">
+<button class="primary">ক্রেতা সংরক্ষণ</button>
+</form>
+
+{% if customers %}
+<hr>
+<h3>🛒 ক্রয় / বাকি যোগ</h3>
+<form method="POST" id="ledgerPurchaseForm">
+<input type="hidden" name="action" value="ledger_purchase">
+<label>ক্রেতা নির্বাচন</label>
+<select name="customer_id" required>
+<option value="">ক্রেতা নির্বাচন করো</option>
+{% for c in customers %}
+<option value="{{ c.id }}">{{ c.name }}</option>
+{% endfor %}
+</select>
+<div id="productRows">
+<div class="product-row">
+<input name="product_name[]" placeholder="পণ্যের নাম" required>
+<input name="quantity[]" type="number" min="0.01" step="0.01" placeholder="পরিমাণ" required>
+<select name="unit[]">
+<option>কেজি</option><option>গ্রাম</option><option>লিটার</option><option>মিলি</option><option>পিস</option><option>প্যাকেট</option><option>বস্তা</option>
+</select>
+<input name="unit_price[]" type="number" min="0" step="0.01" placeholder="একক দাম" required>
+</div>
+</div>
+<button type="button" onclick="addLedgerProduct()">+ আরেকটি পণ্য</button>
+<label>নোট</label>
+<input name="note" placeholder="প্রয়োজনে লিখো">
+<button class="primary">ক্রয় ও বাকি সংরক্ষণ</button>
+</form>
+
+<h3>💚 টাকা জমা</h3>
+<form method="POST">
+<input type="hidden" name="action" value="ledger_payment">
+<label>ক্রেতা নির্বাচন</label>
+<select name="customer_id" required>
+<option value="">ক্রেতা নির্বাচন করো</option>
+{% for c in customers %}
+<option value="{{ c.id }}">{{ c.name }}</option>
+{% endfor %}
+</select>
+<label>জমার পরিমাণ (টাকা)</label>
+<input name="amount" type="number" min="0.01" step="0.01" required>
+<label>নোট</label>
+<input name="note" placeholder="টাকা জমার বিবরণ">
+<button class="primary">জমা সংরক্ষণ</button>
+</form>
+
+<hr>
+<h3>🔎 ক্রেতা খুঁজুন</h3>
+<input id="customerSearch" placeholder="নাম লিখে খুঁজুন..." oninput="filterLedgerCustomers()">
+
+<div id="customerLedgerList">
+{% for c in customers %}
+<div class="record customer-ledger-card" data-name="{{ c.name|lower }}">
+<h3>{{ c.name }}</h3>
+{% if c.phone %}<small>মোবাইল: {{ c.phone }}</small>{% endif %}
+<p>বর্তমান বাকি:
+<b style="color:{% if customer_ledger[c.id].due > 0 %}red{% else %}green{% endif %}">
+{{ '%.2f'|format(customer_ledger[c.id].due) }} টাকা
+</b></p>
+{% for t in customer_ledger[c.id].transactions %}
+<div class="record">
+{% if t.type == 'purchase' %}
+<b style="color:red">বাকি / ক্রয়: {{ '%.2f'|format(t.amount) }} টাকা</b>
+{% for item in customer_ledger[c.id].transaction_items.get(t.id, []) %}
+<small>{{ item.product_name }} — {{ item.quantity }} {{ item.unit }} × {{ item.unit_price }} = {{ item.line_total }} টাকা</small>
+{% endfor %}
+{% else %}
+<b style="color:green">জমা: {{ '%.2f'|format(t.amount) }} টাকা</b>
+{% endif %}
+<small>{{ t.created_at }}{% if t.note %} · {{ t.note }}{% endif %}</small>
+</div>
+{% else %}
+<p>এখনো কোনো লেনদেন নেই।</p>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p>এখনো কোনো ক্রেতা যোগ করা হয়নি।</p>
+{% endif %}
+</section>
+\n{% elif module=='money' %}
+<div class="feature-grid"><a href="#ideas">💡 Business Ideas</a><a href="#profit">📈 লাভ-লোকসান</a><a href="#health">🌿 স্বাস্থ্য</a><a href="#habits">🧠 অভ্যাস</a></div>
+<section id="ideas" class="subcard"><h2>১. Business Ideas</h2><form method="POST"><input type="hidden" name="kind" value="idea"><input name="title" placeholder="আইডিয়ার নাম" required><textarea name="content" rows="3" placeholder="আইডিয়ার বিস্তারিত"></textarea><button class="primary">আইডিয়া সংরক্ষণ</button></form></section>
+<section id="profit" class="subcard"><h2>২. লাভ-লোকসান ও ৩. দৈনিক Graph</h2><form method="POST"><input type="hidden" name="kind" value="profit"><label>তারিখ / বিবরণ</label><input name="title" placeholder="আজকের হিসাব" required><label>লাভ (টাকা)</label><input name="profit" type="number" step="0.01"><label>লোকসান (টাকা)</label><input name="loss" type="number" step="0.01"><button class="primary">হিসাব সংরক্ষণ</button></form><div class="chart">{% for x in profit_data %}<div class="barrow"><span>{{ x.label }}</span><div class="bar" style="width:{{ [x.value|abs,100]|min }}%"></div><b>{{ '%.2f'|format(x.value) }}</b></div>{% endfor %}</div></section>
+<section id="health" class="subcard"><h2>৪. শরীর ভালো রাখার কথা</h2><ul><li>পর্যাপ্ত ঘুম ও বিশ্রাম নাও।</li><li>নিয়মিত পানি পান করো এবং সুষম খাবার খাও।</li><li>প্রতিদিন সামর্থ্য অনুযায়ী হাঁটাচলা করো।</li><li>অসুস্থ হলে অভিভাবক বা স্বাস্থ্যকর্মীর সাহায্য নাও।</li></ul></section>
+<section id="habits" class="subcard"><h2>৫. খারাপ অভ্যাস ও উন্নতির নোট</h2><form method="POST"><input type="hidden" name="kind" value="habit"><input name="title" placeholder="যে অভ্যাস বদলাতে চাও" required><textarea name="content" rows="3" placeholder="কীভাবে উন্নতি করবে"></textarea><button class="primary">সংরক্ষণ</button></form></section>
+{% endif %}
+<section class="subcard"><h2>📚 সংরক্ষিত পেজ / হিসাব</h2>{% if items %}{% for x in items %}<div class="record"><b>পৃষ্ঠা {{ loop.index }} · {{ x.title }}</b><small>{{ x.kind }} · {{ x.data_obj.get('content',x.data_obj.get('note','')) }} · {{ x.data_obj.get('amount','') }} · {{ x.created_at }}</small><form method="POST"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="id" value="{{ x.id }}"><button>Delete</button></form></div>{% endfor %}{% else %}<p>এখনো কিছু সংরক্ষণ করা হয়নি।</p>{% endif %}</section>
+</section><script>
+function bindRoll(row){let roll=row.querySelector('input[name="roll[]"]'),check=row.querySelector('input[type=checkbox]');roll.addEventListener('input',()=>check.value=roll.value)}document.querySelectorAll('.student-row').forEach(bindRoll);
+function addStudent(){let box=document.getElementById('students');if(box.children.length>=100){alert('সর্বোচ্চ ১০০ জন');return;}let r=document.createElement('div');r.className='student-row';r.innerHTML='<input name="student_name[]" placeholder="শিক্ষার্থীর নাম"><input name="roll[]" placeholder="রোল"><label class="check"><input type="checkbox" name="present[]" value=""> উপস্থিত</label>';bindRoll(r);box.appendChild(r)}
+const pad=document.getElementById('pad');if(pad){let ctx=pad.getContext('2d'),drawing=false;ctx.lineWidth=4;ctx.lineCap='round';function pos(e){let r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height}}pad.addEventListener('pointerdown',e=>{drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);pad.setPointerCapture(e.pointerId)});pad.addEventListener('pointermove',e=>{if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});pad.addEventListener('pointerup',()=>drawing=false);window.clearPad=()=>ctx.clearRect(0,0,pad.width,pad.height)}
+
+function addLedgerProduct(){
+ const box=document.getElementById('productRows');
+ const row=box.querySelector('.product-row').cloneNode(true);
+ row.querySelectorAll('input').forEach(input=>input.value='');
+ box.appendChild(row);
+}
+function filterLedgerCustomers(){
+ const q=document.getElementById('customerSearch').value.toLowerCase();
+ document.querySelectorAll('.customer-ledger-card').forEach(card=>{
+  card.style.display=card.dataset.name.includes(q)?'':'none';
+ });
+}
+
+</script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<section class="welcome card"><p>{{ t.welcome }},</p><h1>{{ name }} ❤️</h1><p>{{ t.dashboard }}</p></section>
+<div class="grid">
+<a class="tile pink" href="{{ url_for('love_test') }}"><span>❤️</span><b>{{ t.love_test }}</b></a>
+<a class="tile blue" href="{{ url_for('section_page',section='student') }}"><span>📚</span><b>{{ t.student }}</b></a>
+<a class="tile purple" href="{{ url_for('section_page',section='teacher') }}"><span>👨‍🏫</span><b>{{ t.teacher }}</b></a>
+<a class="tile orange" href="{{ url_for('section_page',section='business') }}"><span>🏪</span><b>{{ t.business }}</b></a>
+<a class="tile green" href="{{ url_for('section_page',section='money') }}"><span>💰</span><b>{{ t.money }}</b></a>
+<a class="tile yellow" href="{{ url_for('calculator') }}"><span>🧮</span><b>{{ t.calculator }}</b></a>
+<a class="tile teal" href="{{ url_for('ai') }}"><span>🤖</span><b>{{ t.ai }}</b></a>
+<a class="tile gray" href="{{ url_for('profile') }}"><span>👤</span><b>{{ t.profile }}</b></a></div><a class="logout" href="{{ url_for('logout') }}">{{ t.logout }}</a>{% endblock %}
