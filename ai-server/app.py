@@ -1,15 +1,42 @@
 import os
 import requests
-from flask import Flask, request, jsonify
+from time import time
+from collections import defaultdict
+from flask import Flask, request, jsonify, render_template
 
 app = Flask(__name__)
 
 API_KEY = os.environ.get("OPENROUTER_API_KEY")
 MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
 
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024
+
+request_log = defaultdict(list)
+
+@app.before_request
+def limit_requests():
+    if request.path != "/api/chat":
+        return None
+
+    ip = request.remote_addr or "unknown"
+    now = time()
+    request_log[ip] = [t for t in request_log[ip] if now - t < 60]
+
+    if len(request_log[ip]) >= 10:
+        return jsonify({"error": "Too many requests. Try again later."}), 429
+
+    request_log[ip].append(now)
+
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS, GET"
+    return response
+
 @app.route("/")
 def home():
-    return jsonify({"status": "online", "service": "LAMIM & LAMIA AI"})
+    return render_template("index.html")
 
 @app.route("/api/chat", methods=["POST"])
 def chat():
@@ -38,8 +65,8 @@ def chat():
             headers={
                 "Authorization": f"Bearer {API_KEY}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": os.environ.get("APP_URL", "https://example.com"),
-                "X-Title": "Life Partner"
+                "HTTP-Referer": os.environ.get("APP_URL", "https://lifepartner-l7cz.onrender.com"),
+                "X-Title": "LAMIM & LAMIA AI"
             },
             json={
                 "model": MODEL,
@@ -54,6 +81,7 @@ def chat():
         result = response.json()
         reply = result["choices"][0]["message"]["content"]
         return jsonify({"reply": reply})
+
     except requests.RequestException:
         return jsonify({"error": "AI service is temporarily unavailable"}), 502
     except (KeyError, IndexError, TypeError):
@@ -61,32 +89,3 @@ def chat():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
-
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS, GET"
-    return response
-
-from collections import defaultdict
-from time import time
-
-request_log = defaultdict(list)
-
-@app.before_request
-def limit_requests():
-    if request.path != "/api/chat":
-        return None
-
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-    now = time()
-    request_log[ip] = [t for t in request_log[ip] if now - t < 60]
-
-    if len(request_log[ip]) >= 10:
-        return jsonify({"error": "Too many requests. Try again later."}), 429
-
-    request_log[ip].append(now)
-    return None
-
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024

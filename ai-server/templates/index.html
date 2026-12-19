@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7e8f5"><title>LAMIM & LAMIA</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-girl">
+<div class="shell">
+  <header class="header">
+    <button class="round-btn menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
+    <div class="logo"><span class="logo-mark">♡</span><div><b>Little AI World</b><small>তোমার দুই বন্ধু</small></div></div>
+    <button class="round-btn lock-btn" id="lockBtn" aria-label="লক">🔒</button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-kicker">✦ CHOOSE YOUR FRIEND ✦</div>
+    <h1>আজ কার সাথে<br>গল্প করবে?</h1>
+    <p>দুই বন্ধু, দুই রকম মুড — তোমার পছন্দের জনকে বেছে নাও।</p>
+    <div class="friend-grid">
+      <button class="friend-card boy" data-who="lamim">
+        <span class="friend-art">☁️</span><span class="friend-info"><b>LAMIM</b><small>ছেলে বন্ধু · Blue world</small></span><span class="friend-check" id="tick-lamim"></span>
+      </button>
+      <button class="friend-card girl active" data-who="lamia">
+        <span class="friend-art">🌷</span><span class="friend-info"><b>LAMIA</b><small>মেয়ে বন্ধু · Pink world</small></span><span class="friend-check" id="tick-lamia">✓</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="chat-card">
+    <div class="chat-top">
+      <div class="friend-avatar" id="friendAvatar">🌷</div>
+      <div class="friend-title"><b id="chatName">LAMIA</b><small id="chatSubtitle">তোমার মিষ্টি মেয়ে বন্ধু</small></div>
+      <span class="online"><i></i> অনলাইন</span>
+    </div>
+    <div class="chat-date" id="dateBar">আজকের গল্প শুরু হোক ✨</div>
+    <div class="messages" id="messages"></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="messageInput" rows="1" placeholder="মনের কথা লিখে পাঠাও..." aria-label="মেসেজ"></textarea>
+        <button class="send-btn" id="sendBtn" aria-label="পাঠাও">➤</button>
+      </div>
+      <div class="voice-row">
+        <label class="voice-select">🎙️ <select id="voiceSelect"><option value="auto">স্বয়ংক্রিয় কণ্ঠ</option><option value="female">মেয়ে কণ্ঠ</option><option value="male">ছেলে কণ্ঠ</option></select></label>
+        <button class="voice-toggle" id="voiceBtn">🔊 ভয়েস চালু</button>
+        <button class="voice-refresh" id="refreshVoices">↻ কণ্ঠ খুঁজুন</button>
+      </div>
+      <div class="voice-hint" id="voiceHint">ফোনে উপলভ্য TTS কণ্ঠ ব্যবহার হবে।</div>
+    </div>
+  </main>
+  <footer>Made with ♡ · LAMIM & LAMIA</footer>
+</div>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><div><small>YOUR LITTLE LIBRARY</small><b>📚 সংরক্ষিত গল্প</b></div><button class="round-btn" id="closeDrawer">✕</button></div>
+  <p class="drawer-desc">LAMIM ও LAMIA-এর সাথে আগের কথাগুলো এখানে পাবে।</p>
+  <div id="savedList"></div>
+  <button class="new-chat" id="newChat">＋ নতুন কথোপকথন</button>
+  <div class="drawer-foot">প্রতিটি বন্ধুর মেসেজ আলাদা রাখা হয়।</div>
+</aside>
+
+<div class="modal-shade" id="modalShade">
+  <div class="modal">
+    <button class="modal-x" id="modalClose">✕</button><div class="modal-emoji">🔐</div>
+    <h2 id="modalTitle">গল্পে তালা দাও</h2><p id="modalText">এই বন্ধুর মেসেজের জন্য একটি পাসওয়ার্ড সেট করো।</p>
+    <input id="passwordInput" type="password" placeholder="পাসওয়ার্ড লিখো" autocomplete="new-password">
+    <div class="error" id="passwordError"></div>
+    <button class="modal-primary" id="passwordSubmit">পাসওয়ার্ড সেট করো</button>
+    <button class="modal-secondary" id="removeLock">লক বন্ধ করো</button>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body></html>
