@@ -118,7 +118,11 @@ def chat():
     except requests.RequestException:
         return jsonify({"error": "AI service is temporarily unavailable"}), 502
     except (KeyError, IndexError, TypeError):
+        app.logger.exception("Invalid AI response format")
         return jsonify({"error": "Invalid AI response"}), 502
+    except Exception:
+        app.logger.exception("Unexpected AI chat error")
+        return jsonify({"error": "Internal AI server error"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
